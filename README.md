@@ -3,7 +3,7 @@
 Python 程序设计课程项目三：用 Django 搭一个**访客可以公开阅读、作者可以发文与改文、但不能修改别人文章**的个人博客。
 
 - 项目包：`Blog`　应用：`blogs`　模型：`BlogPost`（`title` / `text` / `date_added` / `owner`）
-- 课程：Python 程序设计　指导教师：舒婷
+- 课程：Python 程序设计　指导教师：樊超
 - 作者：李采阳（2025681061）· 深圳大学人工智能学院
 - 实验报告：[`report.pdf`](report.pdf)（Overleaf 源码在 [`overleaf/`](overleaf/)）
 
