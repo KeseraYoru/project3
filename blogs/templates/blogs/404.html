@@ -1,0 +1,18 @@
+{% extends "blogs/base.html" %}
+
+{% block title %}404 · 页面走丢了 · 采阳的笔记本{% endblock %}
+{% block body_class %}error-page-body{% endblock %}
+
+{% block content %}
+<section class="error-page">
+    <div class="container error-container">
+        <div class="error-code" aria-hidden="true">404</div>
+        <p class="eyebrow">PAGE NOT FOUND</p>
+        <h1 class="error-title">这页笔记还没写</h1>
+        <p class="error-desc">你访问的地址不存在，或者这篇文章已经被移除了。</p>
+        <div class="error-actions">
+            <a class="btn btn-accent" href="{% url 'blogs:home' %}">回到首页</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

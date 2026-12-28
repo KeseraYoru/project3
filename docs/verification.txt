@@ -1,0 +1,11 @@
+GET / (guest)                                              -> 200
+GET /posts/1/ (guest)                                      -> 200
+GET /posts/new/ (guest)                                    -> 302 /accounts/login/?next=/posts/new/
+POST /posts/new/ (guest, no data)                          -> 302 /accounts/login/?next=/posts/new/
+GET /posts/3/edit/ (guest)                                 -> 302 /accounts/login/?next=/posts/3/edit/
+GET /posts/new/ (li_caiyang, logged in)                    -> 200
+GET /posts/3/edit/ (li_caiyang, owner)                     -> 200
+GET /posts/3/edit/ (kai, not owner)                        -> 403
+POST /posts/3/edit/ (kai, not owner)                       -> 403
+Database after Kai's POST attempt: title = '读《Python Crash Course》第 19 章：把权限检查写在服务器端', owner = 'li_caiyang'
+Posts total: 3 (2 initial posts created in admin + 1 created by the author through the site)

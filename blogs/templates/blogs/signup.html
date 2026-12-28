@@ -1,0 +1,51 @@
+{% extends "blogs/base.html" %}
+
+{% block title %}注册 · 采阳的笔记本{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="container auth-grid">
+        <div class="auth-intro">
+            <p class="eyebrow">NEW ACCOUNT</p>
+            <h1 class="auth-title">给自己<br>开一本笔记。</h1>
+            <p class="auth-lead">注册后你也是一个作者，可以发布文章，并管理自己写的内容。</p>
+            <ul class="auth-points">
+                <li>每个账号只能编辑自己发布的文章</li>
+                <li>注册成功后会自动登录并回到首页</li>
+                <li>已有的演示账号也可以直接登录</li>
+            </ul>
+        </div>
+
+        <div class="auth-card">
+            <div class="auth-card-head">
+                <h2>注册新账号</h2>
+                <p>只需要一个用户名和密码</p>
+            </div>
+
+            <form class="auth-form" method="post" novalidate>
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="form-alert">
+                        {% for error in form.non_field_errors %}<span>{{ error }}</span>{% endfor %}
+                    </div>
+                {% endif %}
+
+                {% for field in form %}
+                    <div class="field">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}<p class="field-help">{{ field.help_text|safe }}</p>{% endif %}
+                        {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                    </div>
+                {% endfor %}
+
+                <button class="btn btn-accent btn-block" type="submit">创建账号并登录</button>
+            </form>
+
+            <p class="auth-switch">已经有账号？<a href="{% url 'login' %}">直接登录</a></p>
+        </div>
+    </div>
+</section>
+{% endblock %}

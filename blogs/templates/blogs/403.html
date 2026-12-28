@@ -1,0 +1,46 @@
+{% extends "blogs/base.html" %}
+
+{% block title %}403 · 无权编辑 · 采阳的笔记本{% endblock %}
+{% block body_class %}error-page-body{% endblock %}
+
+{% block content %}
+{% with author=post.owner.get_full_name|default:post.owner.username %}
+<section class="error-page">
+    <div class="container error-container">
+        <div class="error-code" aria-hidden="true">403</div>
+        <p class="eyebrow">PERMISSION DENIED</p>
+        <h1 class="error-title">这篇文章不归你编辑</h1>
+        <p class="error-desc">
+            《{{ post.title }}》的作者是 <strong>{{ author }}</strong>。
+            你当前登录的账号是 <strong>{{ user.username }}</strong>，
+            只有作者本人可以修改这篇文章。
+        </p>
+
+        <div class="error-card">
+            <div class="error-row">
+                <span>文章作者</span>
+                <strong>{{ author }}（{{ post.owner.username }}）</strong>
+            </div>
+            <div class="error-row">
+                <span>当前账号</span>
+                <strong>{{ user.username }}</strong>
+            </div>
+            <div class="error-row">
+                <span>服务器结果</span>
+                <strong class="error-status">403 Forbidden · 已拒绝修改</strong>
+            </div>
+        </div>
+
+        <div class="error-actions">
+            <a class="btn btn-accent" href="{{ post.get_absolute_url }}">阅读这篇文章</a>
+            <a class="btn btn-ghost" href="{% url 'blogs:home' %}">返回首页</a>
+        </div>
+
+        <p class="error-note">
+            权限判断发生在服务器端视图 <code>post_edit</code> 中：
+            在处理编辑表单之前，先比较当前登录用户与文章的 <code>owner</code>，不一致就立即返回 403。
+        </p>
+    </div>
+</section>
+{% endwith %}
+{% endblock %}

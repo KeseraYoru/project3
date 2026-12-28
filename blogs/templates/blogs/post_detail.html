@@ -1,0 +1,61 @@
+{% extends "blogs/base.html" %}
+
+{% block title %}{{ post.title }} · 采阳的笔记本{% endblock %}
+
+{% block content %}
+{% with author=post.owner.get_full_name|default:post.owner.username %}
+<article class="article-page">
+    <div class="container article-container">
+        <a class="back-link" href="{% url 'blogs:home' %}#posts">
+            <span aria-hidden="true">←</span> 返回全部文章
+        </a>
+
+        <header class="article-head">
+            <div class="article-meta">
+                <span class="pill pill-accent">随笔</span>
+                <time datetime="{{ post.date_added|date:'c' }}">{{ post.date_added|date:"Y年n月j日 H:i" }}</time>
+                <span class="dot" aria-hidden="true">·</span>
+                <span class="author-inline">
+                    <span class="mini-avatar" aria-hidden="true">{{ author|slice:":1" }}</span>
+                    {{ author }}
+                </span>
+                <span class="dot" aria-hidden="true">·</span>
+                <span>约 {{ post.reading_minutes }} 分钟读完</span>
+            </div>
+            <h1 class="article-title">{{ post.title }}</h1>
+            <p class="article-byline">文 / {{ author }} · 发布于 {{ post.date_added|date:"Y年n月j日" }}</p>
+        </header>
+
+        <div class="article-body">
+            {{ post.text|linebreaks }}
+        </div>
+
+        <footer class="article-foot">
+            <div class="article-actions">
+                {% if can_edit %}
+                    <a class="btn btn-accent" href="{% url 'blogs:post_edit' post.pk %}">
+                        <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 13.5V16h2.5l7.8-7.8-2.5-2.5L4 13.5Zm11.7-7.3a1 1 0 0 0 0-1.4l-1-1a1 1 0 0 0-1.4 0l-1.2 1.2 2.5 2.5 1.1-1.3Z" fill="currentColor"/></svg>
+                        编辑这篇文章
+                    </a>
+                    <span class="owner-hint">你是本文作者，可以修改标题和正文。</span>
+                {% elif user.is_authenticated %}
+                    <span class="permission-note">
+                        <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 9V6.5a4.5 4.5 0 0 1 9 0V9M5 9h10a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                        这篇文章属于 {{ author }}，只有作者本人可以编辑。
+                    </span>
+                {% else %}
+                    <span class="permission-note">
+                        想发布或管理文章？<a href="{% url 'login' %}?next={{ request.path|urlencode }}">先登录</a>
+                    </span>
+                {% endif %}
+            </div>
+
+            <div class="article-after">
+                <a class="back-link" href="{% url 'blogs:home' %}#posts"><span aria-hidden="true">←</span> 返回全部文章</a>
+                <span class="article-stamp">采阳的笔记本 · {{ post.date_added|date:"Y.m.d" }}</span>
+            </div>
+        </footer>
+    </div>
+</article>
+{% endwith %}
+{% endblock %}

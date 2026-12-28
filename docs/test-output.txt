@@ -1,0 +1,53 @@
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+Found 18 test(s).
+Operations to perform:
+  Synchronize unmigrated apps: messages, staticfiles
+  Apply all migrations: admin, auth, blogs, contenttypes, sessions
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying auth.0001_initial... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying blogs.0001_initial... OK
+  Applying sessions.0001_initial...test_guest_cannot_open_create_page (blogs.tests.AuthenticationGateTests.test_guest_cannot_open_create_page) ... ok
+test_guest_cannot_open_or_submit_edit_page (blogs.tests.AuthenticationGateTests.test_guest_cannot_open_or_submit_edit_page) ... ok
+test_guest_post_to_create_view_does_not_create_post (blogs.tests.AuthenticationGateTests.test_guest_post_to_create_view_does_not_create_post) ... ok
+test_date_added_is_set_automatically_and_ordering_is_newest_first (blogs.tests.BlogPostModelTests.test_date_added_is_set_automatically_and_ordering_is_newest_first) ... ok
+test_str_and_absolute_url (blogs.tests.BlogPostModelTests.test_str_and_absolute_url) ... ok
+test_create_form_rejects_blank_fields (blogs.tests.CreateEditTests.test_create_form_rejects_blank_fields) ... ok
+test_detail_does_not_offer_edit_button_to_other_user (blogs.tests.CreateEditTests.test_detail_does_not_offer_edit_button_to_other_user) ... ok
+test_edit_missing_post_returns_404 (blogs.tests.CreateEditTests.test_edit_missing_post_returns_404) ... ok
+test_logged_in_user_can_create_post_with_self_as_owner (blogs.tests.CreateEditTests.test_logged_in_user_can_create_post_with_self_as_owner) ... ok
+test_other_user_cannot_edit_and_change_is_refused (blogs.tests.CreateEditTests.test_other_user_cannot_edit_and_change_is_refused) ... ok
+test_owner_can_edit_and_record_is_updated_not_duplicated (blogs.tests.CreateEditTests.test_owner_can_edit_and_record_is_updated_not_duplicated) ... ok
+test_owner_edit_form_is_prefilled (blogs.tests.CreateEditTests.test_owner_edit_form_is_prefilled) ... ok
+test_owner_sees_edit_link_on_detail_page (blogs.tests.CreateEditTests.test_owner_sees_edit_link_on_detail_page) ... ok
+test_home_is_public_and_lists_every_post_by_date_desc (blogs.tests.PublicPageTests.test_home_is_public_and_lists_every_post_by_date_desc) ... ok
+test_missing_post_returns_404 (blogs.tests.PublicPageTests.test_missing_post_returns_404) ... ok
+test_post_detail_is_public_and_shows_full_text (blogs.tests.PublicPageTests.test_post_detail_is_public_and_shows_full_text) ... ok
+test_signup_creates_user_logs_in_and_redirects_home (blogs.tests.SignupTests.test_signup_creates_user_logs_in_and_redirects_home) ... ok
+test_signup_rejects_mismatched_passwords (blogs.tests.SignupTests.test_signup_rejects_mismatched_passwords) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 1.075s
+
+OK
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+ OK
+System check identified no issues (0 silenced).

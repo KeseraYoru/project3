@@ -1,0 +1,78 @@
+{% extends "blogs/base.html" %}
+
+{% block title %}{{ page_title }} · 采阳的笔记本{% endblock %}
+{% block body_class %}editor-page{% endblock %}
+
+{% block content %}
+<section class="form-page">
+    <div class="container form-container">
+        <div class="form-head">
+            <p class="eyebrow">{{ page_kicker }}</p>
+            <h1 class="form-title">{{ page_title }}</h1>
+            <p class="form-desc">{{ page_desc }}</p>
+        </div>
+
+        <form class="editor-card" method="post" novalidate>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="form-alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <div class="field">
+                <div class="field-head">
+                    <label for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>
+                    <span class="hint">最多 120 字</span>
+                </div>
+                {{ form.title }}
+                {% for error in form.title.errors %}
+                    <p class="field-error">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="field">
+                <div class="field-head">
+                    <label for="{{ form.text.id_for_label }}">{{ form.text.label }}</label>
+                    <span class="hint"><span id="char-count">0</span> 字 · 换行会保留为段落</span>
+                </div>
+                {{ form.text }}
+                {% for error in form.text.errors %}
+                    <p class="field-error">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="form-actions">
+                <button class="btn btn-accent" type="submit">{{ submit_label }}</button>
+                {% if cancel_pk %}
+                    <a class="btn btn-ghost" href="{% url cancel_url cancel_pk %}">取消</a>
+                {% else %}
+                    <a class="btn btn-ghost" href="{% url cancel_url %}">取消</a>
+                {% endif %}
+                <span class="form-tip">作者：<strong>{{ user.get_full_name|default:user.username }}</strong>（{{ user.username }}）</span>
+            </div>
+        </form>
+
+        <p class="form-footnote">
+            {% if post %}
+                保存时只更新当前这篇文章，不会新增记录；发布时间保持为 {{ post.date_added|date:"Y年n月j日 H:i" }}。
+            {% else %}
+                保存后文章会立刻出现在首页，并按发布时间自动排序；作者记为当前登录用户。
+            {% endif %}
+        </p>
+    </div>
+</section>
+
+<script>
+    // 简单的字数统计：只用于改善填写体验，不影响服务器端校验。
+    (function () {
+        var textarea = document.getElementById("{{ form.text.id_for_label }}");
+        var counter = document.getElementById("char-count");
+        if (!textarea || !counter) return;
+        function update() {
+            counter.textContent = textarea.value.trim().length;
+        }
+        textarea.addEventListener("input", update);
+        update();
+    })();
+</script>
+{% endblock %}

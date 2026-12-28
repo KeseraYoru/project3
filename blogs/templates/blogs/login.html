@@ -1,0 +1,59 @@
+{% extends "blogs/base.html" %}
+
+{% block title %}登录 · 采阳的笔记本{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="container auth-grid">
+        <div class="auth-intro">
+            <p class="eyebrow">WELCOME BACK</p>
+            <h1 class="auth-title">欢迎回来，<br>继续写下去。</h1>
+            <p class="auth-lead">登录后可以发布新文章，并编辑你自己写过的内容。</p>
+            <ul class="auth-points">
+                <li>访客无需登录，也可以阅读全部文章</li>
+                <li>作者只能编辑自己的文章，不能改别人的</li>
+                <li>还没有账号？可以注册一个普通账号</li>
+            </ul>
+        </div>
+
+        <div class="auth-card">
+            <div class="auth-card-head">
+                <h2>登录</h2>
+                <p>使用你的用户名和密码</p>
+            </div>
+
+            <form class="auth-form" method="post" novalidate>
+                {% csrf_token %}
+
+                {% if request.GET.next %}
+                    <div class="form-alert form-alert-info">请先登录，再继续刚才的操作（发布或编辑文章）。</div>
+                {% endif %}
+
+                {% if form.non_field_errors %}
+                    <div class="form-alert">
+                        {% for error in form.non_field_errors %}<span>{{ error }}</span>{% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="field">
+                    <label for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+                    {{ form.username }}
+                    {% for error in form.username.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                </div>
+
+                <div class="field">
+                    <label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+                    {{ form.password }}
+                    {% for error in form.password.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                </div>
+
+                <button class="btn btn-accent btn-block" type="submit">登录</button>
+            </form>
+
+            <p class="auth-switch">还没有账号？<a href="{% url 'signup' %}">注册新账号</a></p>
+            <p class="auth-demo-note">课程演示账号与密码写在项目 README 的 “Demo accounts” 一节。</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

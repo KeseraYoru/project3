@@ -1,0 +1,149 @@
+{% extends "blogs/base.html" %}
+
+{% block title %}李采阳 · 采阳的笔记本{% endblock %}
+{% block body_class %}home-page{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="container hero-grid">
+        <div class="hero-copy">
+            <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>001 号笔记本 · 深圳大学</p>
+            <h1 class="hero-title">你好，<br>我是<span class="accent">李采阳</span>。</h1>
+            <p class="hero-lead">把学到的东西讲清楚，是我检验自己是否真的学会的方式。</p>
+            <p class="hero-desc">
+                深圳大学人工智能学院大二学生。这里记录我在 Python、Django 和机器学习上的学习笔记，
+                也会写一些校园里的观察和做过的小作品。不追求速成，只希望每一篇都能留下点可以复用的东西。
+            </p>
+            <div class="hero-actions">
+                <a class="btn btn-accent" href="#posts">
+                    读读我的文章
+                    <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10.5 5.5 15 10l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </a>
+                {% if user.is_authenticated %}
+                    <a class="btn btn-ghost" href="{% url 'blogs:post_create' %}">写一篇新文章</a>
+                {% else %}
+                    <a class="btn btn-ghost" href="{% url 'login' %}">我是作者，登录</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <aside class="profile-card" aria-label="作者名片">
+            <div class="profile-top">
+                <div class="avatar" aria-hidden="true"><span>采</span></div>
+                <div class="profile-name">
+                    <strong>李采阳</strong>
+                    <span>Li Caiyang</span>
+                </div>
+                <span class="profile-badge">AI · 2025</span>
+            </div>
+            <p class="profile-quote">“先写一版能跑的，再写一版看得懂的。”</p>
+            <dl class="profile-facts">
+                <div>
+                    <dt>学校</dt>
+                    <dd>深圳大学</dd>
+                </div>
+                <div>
+                    <dt>学院</dt>
+                    <dd>人工智能学院</dd>
+                </div>
+                <div>
+                    <dt>关注</dt>
+                    <dd>Python · Django · 机器学习</dd>
+                </div>
+            </dl>
+            <div class="profile-tags" aria-label="博客主题">
+                <span># 学习笔记</span>
+                <span># 校园观察</span>
+                <span># 小作品</span>
+            </div>
+        </aside>
+    </div>
+</section>
+
+<section class="stats-strip" aria-label="博客概况">
+    <div class="container stats-grid">
+        <div class="stat">
+            <span class="stat-label">已发布</span>
+            <strong class="stat-value">{{ post_count }}<small>篇</small></strong>
+        </div>
+        <div class="stat">
+            <span class="stat-label">最近更新</span>
+            <strong class="stat-value stat-date">{% if latest_post %}{{ latest_post.date_added|date:"Y.m.d" }}{% else %}—{% endif %}</strong>
+        </div>
+        <div class="stat">
+            <span class="stat-label">写作主题</span>
+            <strong class="stat-value stat-small">学习 · 观察 · 作品</strong>
+        </div>
+        <div class="stat">
+            <span class="stat-label">阅读权限</span>
+            <strong class="stat-value stat-small">全部公开，无需登录</strong>
+        </div>
+    </div>
+</section>
+
+<section class="posts-section" id="posts">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">WRITING</p>
+                <h2 class="section-title">全部文章</h2>
+            </div>
+            <p class="section-note">按发布时间从新到旧排列 · 共 {{ post_count }} 篇</p>
+        </div>
+
+        {% if posts %}
+            <div class="post-list">
+                {% for post in posts %}
+                    <article class="post-card">
+                        <div class="post-date" aria-hidden="true">
+                            <span class="post-day">{{ post.date_added|date:"d" }}</span>
+                            <span class="post-month">{{ post.date_added|date:"Y.m" }}</span>
+                        </div>
+                        <div class="post-body">
+                            <div class="post-meta">
+                                <span class="pill">{% if post.is_recent %}新发布{% else %}文章{% endif %}</span>
+                                <time datetime="{{ post.date_added|date:'c' }}">{{ post.date_added|date:"Y年n月j日 H:i" }}</time>
+                                <span class="dot" aria-hidden="true">·</span>
+                                <span>{{ post.owner.get_full_name|default:post.owner.username }}</span>
+                                <span class="dot" aria-hidden="true">·</span>
+                                <span>约 {{ post.reading_minutes }} 分钟</span>
+                            </div>
+                            <h3 class="post-title">
+                                <a href="{{ post.get_absolute_url }}">{{ post.title }}</a>
+                            </h3>
+                            <p class="post-excerpt">{{ post.text|truncatechars:150 }}</p>
+                            <div class="post-foot">
+                                <span class="post-author-line">文 / {{ post.owner.get_full_name|default:post.owner.username }}</span>
+                                <a class="read-more" href="{{ post.get_absolute_url }}">
+                                    阅读全文 <span aria-hidden="true">→</span>
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <p class="eyebrow">NOTHING HERE YET</p>
+                <h3>还没有文章</h3>
+                <p>登录后在 Django 管理后台或“写文章”页面发布第一篇吧。</p>
+                <a class="btn btn-accent" href="{% url 'blogs:post_create' %}">写第一篇</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<section class="closing-band">
+    <div class="container closing-inner">
+        <div>
+            <p class="eyebrow">ABOUT THIS BLOG</p>
+            <h2 class="closing-title">为什么是“笔记本”？</h2>
+        </div>
+        <p class="closing-text">
+            因为最好的记录不是展示结论，而是把过程摊开：哪一步想错了、后来怎么改对、
+            下次可以怎么复用。这个博客本身就是用 Django 搭起来的——从一条数据记录、两个表单，
+            到一条“只有作者能改”的权限规则，都是学习的一部分。
+        </p>
+    </div>
+</section>
+{% endblock %}

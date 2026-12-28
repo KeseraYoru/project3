@@ -1,0 +1,311 @@
+% ============================================================
+%  深圳大学实验报告（项目三：基于 Django 的个人博客）
+%  基于 SZU Experiment Report Template（Chao Fan, Kewei Ou）
+%  编译方式：XeLaTeX（Overleaf 中选择 XeLaTeX）
+% ============================================================
+
+\documentclass[a4paper,12pt]{article}
+
+% ----------------------------
+% 中文与字体支持
+% ----------------------------
+\usepackage{fontspec}    % 字体支持
+\usepackage{xeCJK}       % 中文字体支持
+% Overleaf 自带 Noto Serif CJK SC；本地没有时退回 macOS 自带的宋体，保证都能编译。
+\IfFontExistsTF{Noto Serif CJK SC}{
+  \setCJKmainfont{Noto Serif CJK SC}
+  \setCJKmonofont{Noto Serif CJK SC}
+}{
+  \setCJKmainfont{Songti SC}
+  \setCJKmonofont{Songti SC}
+}
+
+% ----------------------------
+% 页面设置与常用宏包
+% ----------------------------
+\usepackage{geometry}    % 页面边距控制
+\geometry{left=1in, right=1in, top=1in, bottom=1in}
+
+\usepackage{longtable}   % 支持长表格
+\usepackage{graphicx}    % 插入图片
+\usepackage{fancyhdr}    % 页眉页脚控制
+\usepackage{tikz}        % 绘制框线、流程图
+\usetikzlibrary{calc,positioning,arrows.meta}
+\usepackage{verbatim}    % 显示代码块
+\usepackage{float}       % 控制图片浮动位置（[H] 参数）
+\usepackage{booktabs}    % 三线表
+\usepackage{tabularx}    % 自动换行的表格列
+\usepackage{enumitem}    % 紧凑列表
+\usepackage{xcolor}      % 颜色
+
+\definecolor{ink}{HTML}{1E2B25}
+\definecolor{accent}{HTML}{BF5A33}
+\definecolor{paper}{HTML}{F6F1E7}
+\definecolor{deepgreen}{HTML}{2F5D4E}
+\definecolor{softgrey}{HTML}{6F7A70}
+
+\setlength{\parindent}{2em}
+\setlength{\parskip}{2pt}
+\renewcommand{\arraystretch}{1.1}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+
+% ----------------------------
+% 页眉页脚设置
+% ----------------------------
+% \pagestyle{fancy}
+\fancyhf{} % 清空默认页眉页脚
+% \fancyhead[L]{深圳大学实验报告}
+\fancyhead[C]{} % 中间空
+\fancyhead[R]{} % 右侧空
+
+% ============================================================
+%                      文档开始
+% ============================================================
+
+\begin{document}
+
+% ============================================================
+% 封面页
+% ============================================================
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    \Huge{\textbf{深 \ 圳 \ 大 \ 学 \ 实 \ 验 \ 报 告}}\\[1.5cm]
+
+    {\Large\textbf{课程名称}\quad\underline{\makebox[8cm][c]{Python程序设计}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{项目名称}}
+\underline{\makebox[8cm][c]{基于 Django 的个人博客}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{学 \quad \quad 院}}
+\underline{\makebox[8cm][c]{人工智能学院}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{专 \quad \quad 业}}
+\underline{\makebox[8cm][c]{人工智能}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{指导教师}}
+\underline{\makebox[8cm][c]{舒婷}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{报 \quad 告 \quad 人}}
+\underline{\makebox[3cm][c]{李采阳}}
+\hspace{0.5cm}
+\textbf{学号}
+\underline{\makebox[3cm][c]{2025681061}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{实验时间}}
+\underline{\makebox[8cm][c]{2026 年 12 月}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{提交时间}}
+\underline{\makebox[8cm][c]{2026 年 12 月 28 日}}}\\[1.5cm]
+
+    \vfill
+    \Large{\textbf{教务处制}}
+\end{titlepage}
+
+\newpage
+
+% ============================================================
+% 正文部分
+% ============================================================
+
+\section{Objectives}
+
+本次实验把教材《Python Crash Course》第 19 章的 Blog 与 Protected Blog 合并成一个可运行的个人博客，目标有三点：
+\begin{enumerate}[leftmargin=*, itemsep=0pt, topsep=1pt]
+    \item \textbf{公开阅读。} 首页介绍作者是谁、写些什么，并按时间从新到旧列出全部文章；访客无需登录即可看到每篇文章的标题与日期，并打开任意文章阅读全文。
+    \item \textbf{作者发文与改文。} 登录用户可发布新文章（标题、正文），作者还能编辑自己写过的文章；刷新页面或重启服务后，文章内容与作者仍然存在。
+    \item \textbf{所有权边界。} 每篇文章只能由作者修改：访客新增或编辑应先被要求登录，其他已登录账号修改别人的文章必须被服务器拒绝，数据库内容不变。同时用 Git/GitHub 管理代码、写清 README，并在 Overleaf 完成不超过 5 页的 PDF 报告。
+\end{enumerate}
+
+\section{Overview}
+
+系统采用 Django 的 MVT（Model--View--Template）结构，数据库为 SQLite，关系如图~\ref{fig:arch}：请求经 URL 路由进入视图，读操作从数据库取出 \texttt{BlogPost} 交给模板渲染，写操作由表单校验后经模型保存。实现分为四部分：
+\begin{enumerate}[leftmargin=*, itemsep=0pt, topsep=1pt]
+    \item[Spot 1] \textbf{数据层：} 一条 \texttt{BlogPost} 记录保存 \texttt{title}、\texttt{text}、\texttt{date\_added} 和 \texttt{owner}；\texttt{owner} 外键关联内置 \texttt{User}，\texttt{date\_added} 首次保存时自动写入，默认按时间倒序排列。
+    \item[Spot 2] \textbf{写入层：} 新增与编辑共用 \texttt{BlogPostForm}，只暴露标题与正文；新增时把当前登录用户写入 \texttt{owner}，编辑时用 \texttt{instance} 更新同一条记录。
+    \item[Spot 3] \textbf{权限层：} 新增与编辑都加 \texttt{@login\_required}；编辑视图在处理表单之前先比较当前用户与文章作者，不一致立即返回 403。
+    \item[Spot 4] \textbf{展示层：} 公开首页、文章详情、登录/注册、写作表单以及 403/404 页面统一继承 \texttt{base.html}，样式放在本地静态文件，离线也能完整显示。
+\end{enumerate}
+
+% Figure 1: architecture / page-data flow
+\begin{figure}[htbp]
+    \centering
+    \resizebox{0.98\linewidth}{!}{%
+    \begin{tikzpicture}[
+        font=\footnotesize,
+        box/.style={draw=ink!55, rounded corners=2pt, minimum height=1.02cm, inner sep=5pt, line width=0.45pt},
+        arr/.style={-{Stealth[length=2mm]}, draw=ink!65, line width=0.55pt},
+        lbl/.style={font=\scriptsize, text=softgrey, fill=paper, inner sep=1.5pt}
+    ]
+        \node[box, fill=accent!9] (browser) at (0,0)
+            {\begin{tabular}{@{}c@{}}\textbf{Browser}\\Guest / Author\end{tabular}};
+        \node[box, fill=deepgreen!7, minimum width=3.6cm] (view) at (4.35,0)
+            {\begin{tabular}{@{}c@{}}\textbf{Views}\\\texttt{home} / \texttt{detail} (public)\\\texttt{create} / \texttt{edit} (login)\end{tabular}};
+        \node[box, fill=deepgreen!7, minimum width=3.1cm] (form) at (8.55,0)
+            {\begin{tabular}{@{}c@{}}\textbf{Form}\\\texttt{BlogPostForm}\\\texttt{title} / \texttt{text} only\end{tabular}};
+        \node[box, fill=accent!9, minimum width=3.2cm] (model) at (12.45,0)
+            {\begin{tabular}{@{}c@{}}\textbf{Model BlogPost}\\\texttt{title}, \texttt{text}\\\texttt{date\_added}, \texttt{owner}\end{tabular}};
+        \node[draw=accent!75, fill=accent!7, rounded corners=2pt, inner sep=4pt, font=\scriptsize] (check) at (4.35,-1.55)
+            {\begin{tabular}{@{}c@{}}\texttt{post\_edit} checks before the form\\\texttt{post.owner\_id != request.user.id} $\Rightarrow$ \textbf{403}\end{tabular}};
+
+        \draw[arr] (browser) -- node[lbl, above] {HTTP} (view);
+        \draw[arr] (view) -- node[lbl, above] {POST} (form);
+        \draw[arr] (form) -- node[lbl, above] {ORM} (model);
+        \draw[arr] (model) -- ++(0,-1.05) node[below, font=\scriptsize, text=softgrey] {SQLite};
+        \draw[arr] (check.north) -- (view.south);
+        \draw[arr, dashed] (view.north) |- node[lbl, pos=0.75, above] {HTML} (0.4,1.55) -- (browser.north);
+    \end{tikzpicture}}
+    \caption{页面请求、表单与数据模型的关系。读路径：视图 $\to$ 模板 $\to$ 浏览器；写路径：视图 $\to$ 表单 $\to$ 模型 $\to$ SQLite。}
+    \label{fig:arch}
+\end{figure}
+
+\section{Implementations}
+
+项目由 Django 项目包 \texttt{Blog} 与应用 \texttt{blogs} 组成：\texttt{models.py} 定义模型，\texttt{forms.py} 定义表单，\texttt{views.py} 处理页面与权限，\texttt{templates/blogs/} 与 \texttt{static/} 负责页面和样式，\texttt{tests.py} 存放测试。
+
+\textbf{模型与迁移。} \texttt{BlogPost} 含 \texttt{title}（最多 120 字）、\texttt{text}、\texttt{date\_added}（首次保存自动写入）和 \texttt{owner}（外键到 \texttt{User}，级联删除）；\texttt{Meta.ordering} 设为 \texttt{-date\_added}，使首页与后台按时间倒序。迁移 \texttt{0001\_initial.py} 把模型同步到数据库，超级用户 \texttt{li\_caiyang} 在 \texttt{/admin/} 录入了最初的两篇文章。
+
+\textbf{新增与编辑共用一个 \texttt{ModelForm}。} \texttt{BlogPostForm} 只暴露 \texttt{title}、\texttt{text}，客户端即使伪造 \texttt{owner} 或 \texttt{date\_added} 也不生效。新增时 \texttt{save(commit=False)} 后补 \texttt{post.owner = request.user}；编辑时传入 \texttt{instance=post}，保存只更新这一条记录，文章总数与发布时间不变。表单还会去掉首尾空白，并把浏览器的 \texttt{\textbackslash r\textbackslash n} 统一成 \texttt{\textbackslash n}。
+
+\textbf{所有权检查在视图里、表单处理之前。} 详情页只对作者显示“编辑这篇文章”按钮，但直接输入网址同样要经过服务器检查。\texttt{post\_edit} 的关键逻辑如下（为便于排版，略去 \texttt{select\_related} 与消息提示）：
+{\small
+\begin{verbatim}
+@login_required
+def post_edit(request, pk):
+    post = get_object_or_404(BlogPost, pk=pk)
+    if post.owner_id != request.user.id:      # 先判断所有权
+        return render(request, "blogs/403.html", {"post": post}, status=403)
+    form = BlogPostForm(request.POST or None, instance=post)
+    if request.method == "POST" and form.is_valid():
+        post = form.save()                     # 更新同一条记录
+        return redirect(post.get_absolute_url())
+    return render(request, "blogs/post_form.html",
+                  {"form": form, "post": post})
+\end{verbatim}
+}
+
+\textbf{访问控制、周边页面与测试。} 未登录访问 \texttt{/posts/new/} 或编辑页时，\texttt{@login\_required} 重定向到登录页并带上 \texttt{next}，登录后跳回原页面；登录、退出、注册复用 Django 内置认证视图与 \texttt{UserCreationForm}，退出用 POST 防 CSRF。我另外实现了响应式页面、写作字数统计、\texttt{seed\_demo} 命令与 18 个自动化测试。本人负责模型、表单、视图与权限、页面样式、测试与文档；页面素材均由 CSS 绘制，未使用外部图片。
+
+\section{Results}
+
+环境为 Python 3.13.12、Django 5.2.20、SQLite。运行 \texttt{python manage.py test} 时 18 个测试全部通过；表~\ref{tab:results} 汇总了三种身份的实际请求（详见 \texttt{docs/verification.txt}），图~\ref{fig:home}--\ref{fig:evidence} 是运行截图。
+
+\begin{table}[htbp]
+    \centering
+    \caption{不同身份访问关键页面的结果}
+    \label{tab:results}
+    \footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{5.5cm}X@{}}
+        \toprule
+        身份 & 操作 & 实际结果 \\
+        \midrule
+        访客 & \texttt{GET /}、\texttt{/posts/1/} & 200；首页展示作者介绍与按日期排列的文章 \\
+        访客 & \texttt{GET /posts/new/}、\texttt{/posts/3/edit/} & 302 跳转到登录页并带上 \texttt{next} \\
+        访客 & \texttt{POST /posts/new/} & 302 跳转登录；数据库不新增文章 \\
+        作者 & \texttt{li\_caiyang} 登录后新增；再改 \texttt{/posts/3/edit/} 标题 & 新增第 3 篇；编辑只更新该篇（仍为 3 篇） \\
+        他人 \texttt{kai} & \texttt{GET /posts/3/edit/} & 403；页面提示“这篇文章不归你编辑” \\
+        他人 \texttt{kai} & \texttt{POST /posts/3/edit/} & 403；数据库中的标题、正文与作者不变 \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.44\linewidth]{figs/home.png}
+    \caption{公开首页（访客未登录）：作者介绍与按日期排列的文章列表。}
+    \label{fig:home}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.36\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figs/edit_saved.png}\\[2pt]
+        {\footnotesize (a) 作者保存修改成功}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.36\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figs/denied.png}\\[2pt]
+        {\footnotesize (b) \texttt{kai} 访问同一地址被 403 拒绝}
+    \end{minipage}
+    \caption{同一编辑页面对作者（a）与另一账号（b）的结果（完整截图见 \texttt{docs/screenshots/}）。}
+    \label{fig:evidence}
+\end{figure}
+
+\section{Discussion}
+
+\textbf{关键收获：页面按钮不是权限。} 起初我只在详情页对非作者隐藏“编辑”按钮，后来发现直接输入 \texttt{/posts/3/edit/} 仍能打开表单。于是我把所有权判断前移到 \texttt{post\_edit} 中、绑定表单之前，并补上非作者 GET 与 POST 都必须 403、数据库保持不变的测试。前端显示只影响体验，权限必须在服务器端判断。
+
+\textbf{问题与处理。} 新增和编辑原本是两份相似视图，合并为同一个 \texttt{ModelForm} 的两种用法后更短、也少漏校验；浏览器换行 \texttt{\textbackslash r\textbackslash n} 统一成 \texttt{\textbackslash n}；权限测试同时断言状态码与数据库内容，避免“返回 403 但数据已被改动”。
+
+\textbf{不足与改进。} 目前 \texttt{DEBUG} 开启、使用 SQLite、演示密码写在 README，只适合本地运行；公网部署需配置密钥、HTTPS、\texttt{collectstatic} 与生产数据库。功能上还可增加分页、标签搜索、Markdown、封面上传与密码找回；站内严格限制“仅作者可改”，超级用户只在 admin 管理全部文章。
+
+\textbf{参考资料与素材。} 教材 \textit{Python Crash Course} 第 19 章；Django 5.2 官方文档；课程项目三作业要求；SZU 实验报告 Overleaf 模板（Chao Fan、Kewei Ou）。样式与截图均为本项目实际运行，未使用第三方图片；开发中借助 AI 助手整理初稿与排查问题，最终代码、测试与结论由本人核对负责。
+
+\newpage
+
+% ============================================================
+% 批阅与成绩评定页
+% ============================================================
+
+% 绘制正文外框（包含批阅区域）
+\begin{tikzpicture}[remember picture, overlay]
+  \draw[thick]
+    ($(current page.north west)+(2cm,-3cm)$)
+    rectangle
+    ($(current page.south east)+(-2cm,3.5cm)$);
+\end{tikzpicture}
+
+\vspace{1cm}
+
+% 批阅区
+\noindent \textbf{指导教师批阅意见：}
+\vspace{6cm}
+\hfill
+
+\vspace{1cm}
+
+\noindent \textbf{成绩评定：}
+\vspace{2cm}
+\hfill
+
+\vspace{1cm}
+
+\noindent
+\hfill
+\textbf{指导教师签字：}\quad\quad\quad\quad\quad\\[0.5cm]
+
+\hfill
+\textbf{年}\quad\quad
+\textbf{月}\quad\quad
+\textbf{日}\quad
+
+\vspace{1cm}
+
+% 备注部分
+\noindent \textbf{备注：}
+
+% 框外的注释
+\begin{tikzpicture}[remember picture, overlay]
+  \node[
+    anchor=north west,
+    inner sep=0pt,
+    text width=\dimexpr\paperwidth-4cm\relax
+  ] at ($(current page.south west)+(2cm,3.1cm)$) {
+    \begin{minipage}{\dimexpr\paperwidth-4cm\relax}
+      \small
+      \noindent
+      \textbf{注：}\;1、报告内的项目或内容设置，可根据实际情况加以调整和补充。\\[0.2cm]
+      \phantom{\textbf{注：}\;}2、教师批改学生实验报告时间应在学生提交实验报告时间后 10 日内。
+    \end{minipage}
+  };
+\end{tikzpicture}
+
+% ============================================================
+%                      文档结束
+% ============================================================
+
+\end{document}
